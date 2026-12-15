@@ -1,6 +1,6 @@
 # DSH-skillmanager · Skill 管理器
 
-> Version v0.1.0 · A Visual Skill Manager plugin for DeepSeek Harness (DSH).
+> Version v0.1.1 · A Visual Skill Manager plugin for DeepSeek Harness (DSH).
 
 DSH 的输入框工具条上挂一个「Skill 管理器」芯片：点开是左侧一级目录（第一梯队 / 第二梯队 / Minimax H3 / 未分类 …），
 再点一层就是该目录下的技能，回车即把 `/技能名 ` 插进输入框。所有技能扫描自本机的 `~/.dsh/skills`，工程本身不包含用户的本地技能。
@@ -12,6 +12,7 @@ DSH 的输入框工具条上挂一个「Skill 管理器」芯片：点开是左�
 - **自动读取 SKILL.md**：每次安装 / 更新技能时自动解析 `SKILL.md`，生成简短摘要与「功能预览」并写入 `.selector.json`；鼠标悬停技能行或点击「功能预览」可查看完整介绍。
 - **自定义编辑**：每个技能的名称标题、简介、功能预览、所属目录均可自定义编辑。
 - **目录与技能排序**：拖拽调整目录顺序、在目录之间移动技能（未分类目录为兜底虚拟目录）。
+- **删除目录**：编辑模式或目录管理页可删除一级 / 二级目录；删除父目录会连同子目录一起移除，其中的技能自动移到「未分类」。
 - **收藏夹**：技能行左侧五角星按钮一键收藏；「收藏夹」始终置顶显示在所有一级目录最上方。
 - **亮 / 暗皮肤**：面板工具栏中的日/月按钮可一键切换白天 / 夜间模式，选择会被记住。
 - **多语言**：中文 / English 界面文案随系统语言切换。
@@ -39,15 +40,15 @@ DSH-skillmanager/
 │   └── preview.png     界面预览图
 ├── cordis.patch.yml    DSH 插件清单补丁
 ├── icon.svg            插件图标
-├── package.json        包信息（name: dsh-skillmanager, version: 0.1.0）
+├── package.json        包信息（name: dsh-skillmanager, version: 0.1.1）
 └── README.md           本文件
 ```
 
 ## 简介 Summary (中 / EN)
 
-**中文：** DSH-skillmanager 是为 DeepSeek Harness 打造的可视化技能管理器（v0.1.0）。它在输入框上方提供两级目录与技能列表，支持安装/删除/搜索/打包、拖拽排序、收藏夹、亮暗皮肤，并能在每次安装技能时自动读取 `SKILL.md` 生成摘要与功能预览。所有技能数据位于用户本机的 `~/.dsh/skills`，本仓库只包含插件工程文件。
+**中文：** DSH-skillmanager 是为 DeepSeek Harness 打造的可视化技能管理器（v0.1.1）。它在输入框上方提供两级目录与技能列表，支持安装/删除/搜索/打包、目录级联删除、拖拽排序、收藏夹、亮暗皮肤，并能在每次安装技能时自动读取 `SKILL.md` 生成摘要与功能预览。所有技能数据位于用户本机的 `~/.dsh/skills`，本仓库只包含插件工程文件。
 
-**English:** DSH-skillmanager (v0.1.0) is a visual skill manager plugin for DeepSeek Harness. It provides a two-level directory and skill browser from the composer toolbar, with install/delete/search/zip-export, drag-and-drop sorting, favorites, light/dark themes, and automatic `SKILL.md` summaries and feature previews on every install. User skills live in `~/.dsh/skills` and are not included in this repository.
+**English:** DSH-skillmanager (v0.1.1) is a visual skill manager plugin for DeepSeek Harness. It provides a two-level directory and skill browser from the composer toolbar, with install/delete/search/zip-export, cascading directory deletion, drag-and-drop sorting, favorites, light/dark themes, and automatic `SKILL.md` summaries and feature previews on every install. User skills live in `~/.dsh/skills` and are not included in this repository.
 
 ## 安装 / 使用 Install
 

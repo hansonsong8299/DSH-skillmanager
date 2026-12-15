@@ -1,6 +1,6 @@
 {
   "name": "dsh-skillmanager",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "DSH Skill 管理器: a two-level skill catalogue in the composer (directories → skills) with install / delete / reveal / search / zip-export, auto SKILL.md summaries, drag sorting, favorites, light/dark themes, driven by the real ~/.dsh/skills folder.",

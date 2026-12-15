@@ -107,10 +107,12 @@ try {
   const badAssign = await call(routes, '/skillsel/assign', { body: { name: 'routed', groupId: 'nope' } })
   check('unknown group is 400', badAssign.status === 400)
 
-  console.log('group delete guard:')
-  const refused = await call(routes, '/skillsel/group', { body: { kind: 'delete', id: created.group.id } })
-  check('non-empty group is 409', refused.status === 409)
-  check('409 explains the count', /还有 1 个技能/.test(JSON.parse(refused.body).error))
+  console.log('group delete:')
+  const deletedGroup = await call(routes, '/skillsel/group', { body: { kind: 'delete', id: created.group.id } })
+  const deletedGroupBody = JSON.parse(deletedGroup.body)
+  check('non-empty group can be deleted', deletedGroup.status === 200 && deletedGroupBody.ok === true && deletedGroupBody.movedSkills === 1)
+  check('delete returns state with moved skill', deletedGroupBody.state.skills.find((skill) => skill.name === 'routed').groupId === 'uncategorised')
+  check('deleted group is gone', !deletedGroupBody.state.groups.some((group) => group.id === created.group.id))
 
   console.log('update:')
   const updated = JSON.parse((await call(routes, '/skillsel/update', { body: { name: 'routed', intro: '改过的简介' } })).body)
@@ -120,8 +122,6 @@ try {
   check('update moves the group too', alsoMoved.groupId === 'crew')
   const badUpdate = await call(routes, '/skillsel/update', { body: { name: 'ghost', intro: 'x' } })
   check('unknown skill is 400', badUpdate.status === 400)
-  const emptyNow = JSON.parse((await call(routes, '/skillsel/group', { body: { kind: 'delete', id: created.group.id } })).body)
-  check('emptied group can be deleted', emptyNow.ok === true)
 
   console.log('export:')
   const exported = JSON.parse((await call(routes, '/skillsel/export', { body: { targetDir: exportDir } })).body)

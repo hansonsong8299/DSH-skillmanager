@@ -97,12 +97,10 @@ try {
   check('group renamed', (await readCatalog(root)).groups.some((g) => g.id === made.group.id && g.title === '写作'))
   await assignSkill(root, 'gamma', made.group.id)
   check('skill moved', (await readCatalog(root)).assign.gamma === made.group.id)
-  await assert.rejects(() => updateGroup(root, { kind: 'delete', id: made.group.id }), /还有 1 个技能/)
-  check('non-empty group cannot be deleted', (await readCatalog(root)).groups.some((g) => g.id === made.group.id))
-  await assignSkill(root, 'gamma', 'minimax-h3')
-  await updateGroup(root, { kind: 'delete', id: made.group.id })
+  const deletedGroup = await updateGroup(root, { kind: 'delete', id: made.group.id })
   const afterDelete = await readCatalog(root)
-  check('empty group deleted', !afterDelete.groups.some((g) => g.id === made.group.id) && afterDelete.groups.length === 2)
+  check('non-empty group deleted', !afterDelete.groups.some((g) => g.id === made.group.id) && afterDelete.groups.length === 2)
+  check('skills in deleted group move to uncategorised', afterDelete.assign.gamma === 'uncategorised' && deletedGroup.movedSkills === 1)
 
   // --- intro + updateSkill
   console.log('intro:')
@@ -137,6 +135,11 @@ try {
   await assert.rejects(() => moveGroup(root, { id: parentGroup.group.id, parent: childGroup.group.id, index: 0 }), /自己|子目录|两级/)
   await assert.rejects(() => moveGroup(root, { id: childGroup.group.id, parent: childGroup.group.id, index: 0 }), /自己/)
   await assert.rejects(() => moveGroup(root, { id: parentGroup.group.id, parent: 'ghost', index: 0 }), /不存在/)
+  await assignSkill(root, 'gamma', childGroup.group.id)
+  const cascaded = await updateGroup(root, { kind: 'delete', id: parentGroup.group.id })
+  const afterCascade = await readCatalog(root)
+  check('deleting parent removes its subtree', !afterCascade.groups.some((g) => g.id === parentGroup.group.id || g.id === childGroup.group.id) && cascaded.deletedIds.length === 2)
+  check('skills in deleted subtree move to uncategorised', afterCascade.assign.gamma === 'uncategorised' && cascaded.movedSkills === 1)
 
   // --- drag and drop: skill order
   console.log('moveSkill:')

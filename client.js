@@ -61,7 +61,10 @@ window.__ModuleLoader__.load({
         data = null
       }
       if (!response.ok) {
-        const message = data && typeof data.error === 'string' ? data.error : `请求失败（HTTP ${response.status}）`
+        const fallback = response.status === 405
+          ? '技能管理器后端还是旧版本（HTTP 405），请重启 DSH 后重试'
+          : `请求失败（HTTP ${response.status}）`
+        const message = data && typeof data.error === 'string' ? data.error : fallback
         const error = new Error(message)
         error.status = response.status
         error.payload = data
@@ -482,6 +485,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
     function DirCard(props) {
       const group = props.group
       const hint = props.dropHint
+      const isVirtual = group.id === FAVORITES_GROUP || group.favorites === true
       const hintClass = hint !== null && hint !== undefined && hint.id === group.id && (hint.kind === 'group' || hint.kind === 'skill-to-dir')
         ? (hint.kind === 'skill-to-dir' || hint.pos === 'inside' ? ' skp_dropinside' : ` skp_drop${hint.pos}`)
         : ''
@@ -492,9 +496,11 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
         ? `${childCount} 个子目录 · ${count} 个技能`
         : (typeof group.desc === 'string' ? group.desc : '')
       return h(
-        'button',
+        'div',
         {
           type: 'button',
+          role: 'button',
+          tabIndex: 0,
           className: `skp_dircard${hintClass}${dragging ? ' skp_dragging' : ''}`,
           draggable: props.editing === true ? true : undefined,
           onClick: (event) => {
@@ -519,13 +525,21 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
             : (desc !== '' ? `${group.title} — ${desc}` : group.title),
         },
         props.editing === true ? h('span', { className: 'skp_grip', title: '拖动目录', 'aria-hidden': 'true' }, '⠿') : null,
-        h('span', { className: 'skp_gicon' }, group.id === FAVORITES_GROUP || group.favorites === true ? h(StarIcon, { filled: true }) : h(FolderIcon, {})),
+        h('span', { className: 'skp_gicon' }, isVirtual ? h(StarIcon, { filled: true }) : h(FolderIcon, {})),
         h(
           'span',
           { className: 'skp_gtext' },
           h('span', { className: 'skp_gname' }, group.title),
           desc !== '' ? h('span', { className: 'skp_gdesc' }, desc) : null,
         ),
+        props.editing === true && !isVirtual && typeof props.onDirDelete === 'function'
+          ? h(IconButton, {
+              icon: TrashIcon,
+              title: `删除目录「${group.title}」`,
+              danger: true,
+              onClick: () => props.onDirDelete(group),
+            })
+          : null,
         h('span', { className: 'skp_count' }, String(count)),
         h('span', { className: 'skp_chev' }, h(ChevronIcon, {})),
       )
@@ -651,6 +665,14 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
                 hasKids ? h('span', { className: 'skp_dsubcount', title: `${kids.length} 个二级子目录` }, `（${kids.length}）`) : null,
                 h('span', { className: 'skp_dcount' }, String(count)),
               ),
+              props.editing === true && node.id !== FAVORITES_GROUP && node.favorites !== true && typeof props.onDirDelete === 'function'
+                ? h(IconButton, {
+                    icon: TrashIcon,
+                    title: `删除目录「${node.title}」`,
+                    danger: true,
+                    onClick: () => props.onDirDelete(node),
+                  })
+                : null,
             ),
             showsKids
               ? h(
@@ -671,6 +693,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
                       onDirDragOver: props.onDirDragOver,
                       onDirDrop: props.onDirDrop,
                       onDirDragEnd: props.onDirDragEnd,
+                      onDirDelete: props.onDirDelete,
                     }),
                   ),
                 )
@@ -765,6 +788,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
             onDirDragOver: props.onDirDragOver,
             onDirDrop: props.onDirDrop,
             onDirDragEnd: props.onDirDragEnd,
+            onDirDelete: props.onDirDelete,
           })),
           mixed ? h('div', { className: 'skp_sect' }, '技能') : null,
           ...skillEntries.map((entry) => h(SkillRow, {
@@ -820,6 +844,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
                 onDirDragOver: props.onDirDragOver,
                 onDirDrop: props.onDirDrop,
                 onDirDragEnd: props.onDirDragEnd,
+                onDirDelete: props.onDirDelete,
               }),
         ),
         h(DirPane, {
@@ -843,6 +868,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
           onDirDragOver: props.onDirDragOver,
           onDirDrop: props.onDirDrop,
           onDirDragEnd: props.onDirDragEnd,
+          onDirDelete: props.onDirDelete,
           onSkillDragStart: props.onSkillDragStart,
           onSkillDragOver: props.onSkillDragOver,
           onSkillDrop: props.onSkillDrop,
@@ -1186,16 +1212,14 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
               icon: TrashIcon,
               title: group.virtual === true
                 ? '「未分类」不能删除'
-                : group.count > 0
-                  ? `目录里还有 ${group.count} 个技能，先移走才能删`
-                  : '删除这个目录',
-              disabled: props.busy || group.virtual === true || group.count > 0,
+                : `删除目录「${group.title}」`,
+              disabled: props.busy || group.virtual === true,
               danger: true,
               onClick: () => props.onDelete(group),
             }),
           ),
         ),
-        h('div', { className: 'skp_adminmeta' }, '只有空目录可以删除；改名会影响所有引用它的地方。'),
+        h('div', { className: 'skp_adminmeta' }, '删除目录会一并删除它的子目录，里面的技能会移到「未分类」；改名会影响所有引用它的地方。'),
         h(
           'div',
           { className: 'skp_field', style: { paddingTop: '8px' } },
@@ -1625,9 +1649,36 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
             })
             notify('目录名已更新', 'ok')
           } else {
-            notify('目录已删除', 'ok')
+            if (Array.isArray(result.deletedIds) && result.deletedIds.length > 0) {
+              setSelectedId((current) => (result.deletedIds.includes(current) ? '' : current))
+            }
+            const moved = Number.isFinite(result.movedSkills) ? result.movedSkills : 0
+            notify(moved > 0 ? `目录已删除，${moved} 个技能移到「未分类」` : '目录已删除', 'ok')
           }
         }
+      }
+
+      const requestDeleteGroup = (group) => {
+        if (group === null || group === undefined || group.virtual === true) return
+        const ids = new Set([group.id])
+        const flat = data !== null && Array.isArray(data.groups) ? data.groups : []
+        let grew = true
+        while (grew) {
+          grew = false
+          for (const item of flat) {
+            if (typeof item.parent === 'string' && ids.has(item.parent) && !ids.has(item.id)) {
+              ids.add(item.id)
+              grew = true
+            }
+          }
+        }
+        const subDirs = ids.size - 1
+        const skills = data !== null && Array.isArray(data.skills)
+          ? data.skills.filter((item) => ids.has(item.groupId)).length
+          : (Number.isFinite(group.total) ? group.total : (Number.isFinite(group.count) ? group.count : 0))
+        const message = `确定删除目录「${group.title}」吗？${subDirs > 0 ? `它的 ${subDirs} 个子目录也会一并删除，` : ''}${skills > 0 ? `其中的 ${skills} 个技能会移到「未分类」。` : ''}`
+        if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !window.confirm(message)) return
+        void doGroup({ kind: 'delete', id: group.id })
       }
 
       const browse = async (kind) => {
@@ -2001,7 +2052,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
             busy,
             onType: (id, value) => setGroupDraft((current) => ({ ...current, [id]: value })),
             onRename: (group, title) => void doGroup({ kind: 'rename', id: group.id, title: String(title).trim() }),
-            onDelete: (group) => void doGroup({ kind: 'delete', id: group.id }),
+            onDelete: (group) => requestDeleteGroup(group),
             onNewGroup: (value) => setGroupNew(value),
             onCreate: () => void doGroup({ kind: 'create', title: groupNew.trim() }),
             onCancel: () => {
@@ -2041,6 +2092,7 @@ button.skp_crumb:hover{background:var(--dsw-alias-interactive-bg-hover-solid);co
           onDirDragOver: groupDragOver,
           onDirDrop: groupDrop,
           onDirDragEnd: resetDrag,
+          onDirDelete: requestDeleteGroup,
           onSkillDragStart: startSkillDrag,
           onSkillDragOver: skillDragOver,
           onSkillDrop: skillDrop,
