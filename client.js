@@ -18,7 +18,7 @@
  * active DeepSeek theme (light or dark) without a second stylesheet.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-minimax-h3-skills',
+  id: 'dsh-skillmanager',
   factory: (require) => {
     const module = { exports: {} }
     const exports = module.exports

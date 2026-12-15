@@ -84,7 +84,7 @@ globalThis.fetch = async (url) => {
 
 // ------------------------------------------------------------- load ----------
 await import(pathToFileURL(pluginFile).href)
-check('module registered itself with the loader', loaded !== null && loaded.id === 'dsh-minimax-h3-skills')
+check('module registered itself with the loader', loaded !== null && loaded.id === 'dsh-skillmanager')
 
 const moduleExports = loaded.factory((name) => {
   if (name === 'react') return React

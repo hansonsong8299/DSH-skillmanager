@@ -1,6 +1,6 @@
 # DSH-skillmanager · Skill 管理器
 
-> Version v0.1.1 · A Visual Skill Manager plugin for DeepSeek Harness (DSH).
+> Version v0.1.2 · A Visual Skill Manager plugin for DeepSeek Harness (DSH).
 
 DSH 的输入框工具条上挂一个「Skill 管理器」芯片：点开是左侧一级目录（第一梯队 / 第二梯队 / Minimax H3 / 未分类 …），
 再点一层就是该目录下的技能，回车即把 `/技能名 ` 插进输入框。所有技能扫描自本机的 `~/.dsh/skills`，工程本身不包含用户的本地技能。
@@ -40,15 +40,15 @@ DSH-skillmanager/
 │   └── preview.png     界面预览图
 ├── cordis.patch.yml    DSH 插件清单补丁
 ├── icon.svg            插件图标
-├── package.json        包信息（name: dsh-skillmanager, version: 0.1.1）
+├── package.json        包信息（name: dsh-skillmanager, version: 0.1.2）
 └── README.md           本文件
 ```
 
 ## 简介 Summary (中 / EN)
 
-**中文：** DSH-skillmanager 是为 DeepSeek Harness 打造的可视化技能管理器（v0.1.1）。它在输入框上方提供两级目录与技能列表，支持安装/删除/搜索/打包、目录级联删除、拖拽排序、收藏夹、亮暗皮肤，并能在每次安装技能时自动读取 `SKILL.md` 生成摘要与功能预览。所有技能数据位于用户本机的 `~/.dsh/skills`，本仓库只包含插件工程文件。
+**中文：** DSH-skillmanager 是为 DeepSeek Harness 打造的可视化技能管理器（v0.1.2）。它在输入框上方提供两级目录与技能列表，支持安装/删除/搜索/打包、目录级联删除、拖拽排序、收藏夹、亮暗皮肤，并能在每次安装技能时自动读取 `SKILL.md` 生成摘要与功能预览。所有技能数据位于用户本机的 `~/.dsh/skills`，本仓库只包含插件工程文件。v0.1.2 修复了包重命名后前端模块 ID 未同步导致的输入框工具条芯片不显示问题。
 
-**English:** DSH-skillmanager (v0.1.1) is a visual skill manager plugin for DeepSeek Harness. It provides a two-level directory and skill browser from the composer toolbar, with install/delete/search/zip-export, cascading directory deletion, drag-and-drop sorting, favorites, light/dark themes, and automatic `SKILL.md` summaries and feature previews on every install. User skills live in `~/.dsh/skills` and are not included in this repository.
+**English:** DSH-skillmanager (v0.1.2) is a visual skill manager plugin for DeepSeek Harness. It provides a two-level directory and skill browser from the composer toolbar, with install/delete/search/zip-export, cascading directory deletion, drag-and-drop sorting, favorites, light/dark themes, and automatic `SKILL.md` summaries and feature previews on every install. User skills live in `~/.dsh/skills` and are not included in this repository. v0.1.2 fixes the missing composer chip caused by the front-end module ID not matching the renamed package.
 
 ## 安装 / 使用 Install
 
