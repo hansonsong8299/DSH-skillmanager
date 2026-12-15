@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Skill Manager",
+    "description": "Opens the skill catalogue from the composer toolbar: directories on the first level, skills on the second. Install from a folder or .zip, delete into a trash folder, reveal a skill in Explorer, search by name, favorite skills, drag to sort, switch light/dark themes, and zip every skill into a directory you pick."
+  }
+}
